@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PIXELITE — Digital Image Processing Studio berbasis HTML5 Canvas dan Vanilla JavaScript untuk pembelajaran dan presentasi Pengolahan Citra Digital (PCD).">
+  <title>PIXELITE — Digital Image Processing Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='6' height='6' rx='1.2' fill='%23181C1E'/%3E%3Crect x='9' y='2' width='6' height='6' rx='1.2' fill='%230F766E'/%3E%3Crect x='16' y='2' width='6' height='6' rx='1.2' fill='%235EEAD4'/%3E%3Crect x='2' y='9' width='6' height='6' rx='1.2' fill='%230F766E' fill-opacity='.72'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.2' fill='%23181C1E'/%3E%3Crect x='16' y='9' width='6' height='6' rx='1.2' fill='%230F766E'/%3E%3Crect x='2' y='16' width='6' height='6' rx='1.2' fill='%23CBD5D2'/%3E%3Crect x='9' y='16' width='6' height='6' rx='1.2' fill='%230F766E' fill-opacity='.45'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1.2' fill='%23181C1E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="navbar" role="banner">
+    <div class="navbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="6" height="6" rx="1.2" fill="#181C1E"/>
+            <rect x="9" y="2" width="6" height="6" rx="1.2" fill="#0F766E"/>
+            <rect x="16" y="2" width="6" height="6" rx="1.2" fill="#5EEAD4"/>
+            <rect x="2" y="9" width="6" height="6" rx="1.2" fill="#0F766E" fill-opacity="0.72"/>
+            <rect x="9" y="9" width="6" height="6" rx="1.2" fill="#181C1E"/>
+            <rect x="16" y="9" width="6" height="6" rx="1.2" fill="#0F766E"/>
+            <rect x="2" y="16" width="6" height="6" rx="1.2" fill="#CBD5D2"/>
+            <rect x="9" y="16" width="6" height="6" rx="1.2" fill="#0F766E" fill-opacity="0.45"/>
+            <rect x="16" y="16" width="6" height="6" rx="1.2" fill="#181C1E"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">PIXELITE</h1>
+          <p class="brand-tagline">Explore Every Pixel.</p>
+        </div>
+      </div>
+
+      <div class="nav-center" aria-live="polite">
+        <span class="status-dot" id="nav-status-dot" data-state="idle"></span>
+        <span class="nav-status-text" id="nav-status-text">Menunggu gambar</span>
+      </div>
+
+      <nav class="nav-actions" aria-label="Aksi utama">
+        <button type="button" class="btn btn-ghost" id="btn-reset-workspace" disabled title="Hapus gambar dan reset seluruh workspace">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset Workspace</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-download-result" disabled title="Unduh gambar hasil pemrosesan sebagai PNG">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 21h14"/>
+          </svg>
+          <span>Download Result</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="upload-section" id="upload-section" aria-labelledby="upload-heading">
+      <div class="upload-dropzone" id="upload-dropzone" role="button" tabindex="0" aria-label="Area unggah gambar. Klik, tekan Enter, atau seret file JPG, JPEG, atau PNG ke sini.">
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden aria-hidden="true">
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L6 19"/>
+          </svg>
+        </div>
+        <div class="upload-copy">
+          <h2 id="upload-heading" class="upload-title">Unggah Citra Digital</h2>
+          <p class="upload-subtitle">Seret dan lepas gambar ke area ini, atau pilih file dari perangkat Anda. Format yang didukung: <strong>JPG, JPEG, PNG</strong>.</p>
+        </div>
+        <div class="upload-cta">
+          <button type="button" class="btn btn-secondary" id="btn-browse-image">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Browse Image</span>
+          </button>
+          <button type="button" class="btn btn-subtle" id="btn-load-sample" title="Buat citra uji sintetis melalui HTML5 Canvas untuk demo presentasi">
+            <span>Gunakan Citra Uji</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="inline-alert inline-alert-error" id="upload-error" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="upload-error-text"></span>
+        <button type="button" class="alert-close" id="btn-dismiss-error" aria-label="Tutup pesan kesalahan">&times;</button>
+      </div>
+
+      <div class="file-meta-bar" id="file-meta-bar" hidden>
+        <div class="meta-item">
+          <span class="meta-label">File</span>
+          <span class="meta-value mono" id="meta-filename">—</span>
+        </div>
+        <div class="meta-divider" aria-hidden="true"></div>
+        <div class="meta-item">
+          <span class="meta-label">Dimensi</span>
+          <span class="meta-value mono" id="meta-dimensions">—</span>
+        </div>
+        <div class="meta-divider" aria-hidden="true"></div>
+        <div class="meta-item">
+          <span class="meta-label">Ukuran</span>
+          <span class="meta-value mono" id="meta-filesize">—</span>
+        </div>
+        <div class="meta-divider" aria-hidden="true"></div>
+        <div class="meta-item">
+          <span class="meta-label">Status</span>
+          <span class="meta-value meta-badge" id="meta-status">Siap</span>
+        </div>
+        <div class="meta-actions">
+          <button type="button" class="btn btn-text" id="btn-change-image">Ganti Gambar</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="studio-layout">
+      <div class="studio-main">
+        <section class="panel workspace-panel" aria-labelledby="workspace-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="workspace-heading" class="panel-title">Image Workspace</h2>
+              <span class="panel-caption" id="workspace-active-method">Belum ada metode diterapkan</span>
+            </div>
+            <div class="panel-header-actions">
+              <span class="dim-pill mono" id="workspace-dimensions" aria-label="Dimensi citra">0 &times; 0 px</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-result" disabled title="Kembalikan gambar hasil ke kondisi citra asli">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 14 4 9l5-5"/>
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>
+                </svg>
+                <span>Reset Result</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-grid">
+            <figure class="canvas-card">
+              <div class="canvas-card-header">
+                <span class="canvas-label">Original Image</span>
+                <span class="canvas-tag">Tidak Berubah</span>
+              </div>
+              <div class="canvas-stage" id="original-stage">
+                <div class="canvas-empty" id="original-empty">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="m21 15-5-5L5 21"/>
+                  </svg>
+                  <p>Citra asli akan tampil di sini</p>
+                </div>
+                <canvas id="canvas-original" class="preview-canvas" hidden aria-label="Preview gambar asli"></canvas>
+              </div>
+            </figure>
+
+            <figure class="canvas-card">
+              <div class="canvas-card-header">
+                <span class="canvas-label">Processed Image</span>
+                <span class="canvas-tag canvas-tag-accent" id="processed-badge">Asli</span>
+              </div>
+              <div class="canvas-stage" id="processed-stage">
+                <div class="canvas-empty" id="processed-empty">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v3m0 12v3M3 12h3m12 0h3"/>
+                    <circle cx="12" cy="12" r="4"/>
+                  </svg>
+                  <p>Hasil pemrosesan akan tampil di sini</p>
+                </div>
+                <canvas id="canvas-processed" class="preview-canvas" hidden aria-label="Preview gambar hasil pemrosesan"></canvas>
+                <div class="loading-overlay" id="processing-overlay" hidden aria-live="polite">
+                  <div class="spinner" aria-hidden="true"></div>
+                  <span id="processing-overlay-text">Memproses piksel...</span>
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <div class="inspector-bar" id="pixel-inspector" aria-live="polite">
+            <span class="inspector-hint" id="inspector-hint">Arahkan kursor ke citra untuk inspeksi nilai piksel secara langsung.</span>
+            <div class="inspector-readout" id="inspector-readout" hidden>
+              <span class="inspector-chip"><span class="chip-k">Sumber</span> <span class="chip-v" id="insp-source">—</span></span>
+              <span class="inspector-chip"><span class="chip-k">Koord</span> <span class="chip-v mono" id="insp-xy">—</span></span>
+              <span class="inspector-chip">
+                <span class="color-swatch" id="insp-swatch"></span>
+                <span class="chip-k">RGBA</span>
+                <span class="chip-v mono" id="insp-rgba">—</span>
+              </span>
+              <span class="inspector-chip"><span class="chip-k">Y</span> <span class="chip-v mono" id="insp-y">—</span></span>
+              <span class="inspector-chip"><span class="chip-k">CMYK</span> <span class="chip-v mono" id="insp-cmyk">—</span></span>
+            </div>
+          </div>
+        </section>
+        <section class="panel cmyk-panel" id="cmyk-panel" hidden aria-labelledby="cmyk-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="cmyk-heading" class="panel-title">Analisis Kanal CMYK</h2>
+              <span class="panel-caption">Rata-rata distribusi komponen tinta dari seluruh piksel citra</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Preview kanal CMYK">
+              <button type="button" class="seg-btn is-active" data-cmyk-channel="composite">Simulasi</button>
+              <button type="button" class="seg-btn" data-cmyk-channel="c">C</button>
+              <button type="button" class="seg-btn" data-cmyk-channel="m">M</button>
+              <button type="button" class="seg-btn" data-cmyk-channel="y">Y</button>
+              <button type="button" class="seg-btn" data-cmyk-channel="k">K</button>
+            </div>
+          </div>
+          <div class="cmyk-bars">
+            <div class="cmyk-meter">
+              <div class="cmyk-meter-head"><span>Cyan (C)</span><span class="mono" id="cmyk-val-c">0.0%</span></div>
+              <div class="meter-track"><div class="meter-fill meter-c" id="cmyk-bar-c"></div></div>
+            </div>
+            <div class="cmyk-meter">
+              <div class="cmyk-meter-head"><span>Magenta (M)</span><span class="mono" id="cmyk-val-m">0.0%</span></div>
+              <div class="meter-track"><div class="meter-fill meter-m" id="cmyk-bar-m"></div></div>
+            </div>
+            <div class="cmyk-meter">
+              <div class="cmyk-meter-head"><span>Yellow (Y)</span><span class="mono" id="cmyk-val-y">0.0%</span></div>
+              <div class="meter-track"><div class="meter-fill meter-y" id="cmyk-bar-y"></div></div>
+            </div>
+            <div class="cmyk-meter">
+              <div class="cmyk-meter-head"><span>Key / Black (K)</span><span class="mono" id="cmyk-val-k">0.0%</span></div>
+              <div class="meter-track"><div class="meter-fill meter-k" id="cmyk-bar-k"></div></div>
+            </div>
+          </div>
+          <p class="cmyk-note">
+            <strong>Catatan teknis:</strong> HTML5 Canvas menampilkan warna secara native dalam ruang warna RGB. Nilai C, M, Y, dan K dihitung secara matematis dari data piksel asli; tampilan preview kanal merupakan representasi visual tinta masing-masing kanal yang dikonversi kembali ke RGB agar dapat ditampilkan pada layar.
+          </p>
+        </section>
+        <div class="analysis-grid">
+          <!-- Histogram Panel -->
+          <section class="panel histogram-panel" id="histogram-section" aria-labelledby="histogram-heading">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2 id="histogram-heading" class="panel-title">Grayscale Histogram</h2>
+                <span class="panel-caption" id="histogram-subtitle">Distribusi 256 tingkat intensitas (0–255)</span>
+              </div>
+              <div class="segmented" role="group" aria-label="Sumber data histogram">
+                <button type="button" class="seg-btn is-active" data-hist-source="processed">Hasil</button>
+                <button type="button" class="seg-btn" data-hist-source="original">Asli</button>
+                <button type="button" class="seg-btn" data-hist-source="compare">Bandingkan</button>
+              </div>
+            </div>
+            <div class="histogram-wrap">
+              <canvas id="canvas-histogram" aria-label="Grafik batang histogram intensitas grayscale 0 sampai 255"></canvas>
+              <div class="histogram-tooltip" id="histogram-tooltip" hidden></div>
+            </div>
+            <div class="histogram-meta">
+              <div class="hist-legend">
+                <span class="legend-item" id="legend-processed"><span class="legend-swatch swatch-teal"></span>Hasil</span>
+                <span class="legend-item" id="legend-original" hidden><span class="legend-swatch swatch-charcoal"></span>Asli</span>
+                <span class="legend-item" id="legend-threshold" hidden><span class="legend-line"></span>Threshold (<span id="legend-thresh-val">128</span>)</span>
+              </div>
+              <div class="hist-peak mono" id="histogram-peak">Modus: —</div>
+            </div>
+          </section>
+          <section class="panel stats-panel" id="statistics-section" aria-labelledby="stats-heading">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2 id="stats-heading" class="panel-title">Image Statistics</h2>
+                <span class="panel-caption">Dihitung langsung dari piksel hasil saat ini</span>
+              </div>
+              <span class="type-badge" id="stat-color-mode">—</span>
+            </div>
+            <dl class="stats-grid">
+              <div class="stat-card">
+                <dt>Lebar &times; Tinggi</dt>
+                <dd class="mono" id="stat-dimensions">—</dd>
+              </div>
+              <div class="stat-card">
+                <dt>Jumlah Piksel</dt>
+                <dd class="mono" id="stat-total-pixels">—</dd>
+              </div>
+              <div class="stat-card">
+                <dt>Rata-rata Grayscale</dt>
+                <dd class="mono" id="stat-mean">—</dd>
+                <span class="stat-delta mono" id="stat-mean-delta"></span>
+              </div>
+              <div class="stat-card">
+                <dt>Min / Maks Intensitas</dt>
+                <dd class="mono" id="stat-minmax">—</dd>
+              </div>
+              <div class="stat-card">
+                <dt>Standar Deviasi</dt>
+                <dd class="mono" id="stat-stddev">—</dd>
+              </div>
+              <div class="stat-card">
+                <dt>Status Grayscale</dt>
+                <dd id="stat-is-grayscale">—</dd>
+              </div>
+            </dl>
+            <div class="stats-footer mono" id="stat-exec-time">Waktu proses terakhir: —</div>
+          </section>
+        </div>
+        <section class="panel theory-panel" id="method-info-panel" aria-labelledby="theory-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="eyebrow">Method Info &middot; Dasar Teori PCD</span>
+              <h2 id="theory-heading" class="panel-title">Pilih metode untuk membaca penjelasan teoritis</h2>
+            </div>
+            <select id="theory-select" class="theory-select" aria-label="Pilih metode untuk melihat informasi teori">
+              <option value="grayscale">RGB to Grayscale</option>
+              <option value="binary">Grayscale to Binary</option>
+              <option value="cmyk">RGB to CMYK</option>
+              <option value="brightness">Brightness Adjustment</option>
+              <option value="contrast">Contrast Adjustment</option>
+              <option value="histeq">Histogram Equalization</option>
+              <option value="median">Median Filter (3×3)</option>
+              <option value="sharpen">Sharpening (Konvolusi)</option>
+              <option value="histogram">Grayscale Histogram</option>
+              <option value="statistics">Image Statistics</option>
+              <option value="sobel">Sobel Edge Detection</option>
+              <option value="negative">Negative Image</option>
+            </select>
+          </div>
+          <div class="theory-body" id="theory-body">
+            <!-- Populated dynamically by script.js -->
+          </div>
+        </section>
+      </div>
+      <aside class="studio-sidebar" aria-label="Alat Pemrosesan Citra">
+        <div class="panel tools-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Processing Tools</h2>
+              <span class="panel-caption">12 fitur aktif berbasis piksel</span>
+            </div>
+          </div>
+          <div class="pipeline-box">
+            <div class="pipeline-row">
+              <span class="pipeline-label">Sumber proses:</span>
+              <div class="segmented segmented-sm" role="group" aria-label="Sumber data pemrosesan">
+                <button type="button" class="seg-btn is-active" id="mode-from-original" data-pipeline="original" title="Setiap metode selalu dihitung dari citra asli agar filter tidak menumpuk tanpa sengaja">Citra Asli</button>
+                <button type="button" class="seg-btn" id="mode-chain" data-pipeline="chain" title="Terapkan metode berikutnya di atas hasil pemrosesan sebelumnya">Berantai</button>
+              </div>
+            </div>
+            <p class="pipeline-hint" id="pipeline-hint">Setiap metode diproses bersih dari citra asli.</p>
+            <div class="chain-history" id="chain-history" hidden aria-label="Riwayat langkah berantai"></div>
+          </div>
+          <div class="tool-group">
+            <h3 class="tool-group-title">1. Image Conversion</h3>
+
+            <div class="tool-item" data-tool="grayscale">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="grayscale" disabled>
+                  <span class="tool-btn-name">RGB to Grayscale</span>
+                  <span class="tool-btn-desc">Luminansi 0.299R + 0.587G + 0.114B</span>
+                </button>
+                <button type="button" class="info-btn" data-info="grayscale" aria-label="Method Info untuk RGB to Grayscale" title="Lihat teori metode">i</button>
+              </div>
+            </div>
+
+            <div class="tool-item" data-tool="binary">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="binary" disabled>
+                  <span class="tool-btn-name">Grayscale to Binary</span>
+                  <span class="tool-btn-desc">Thresholding biner 0–255</span>
+                </button>
+                <button type="button" class="info-btn" data-info="binary" aria-label="Method Info untuk Grayscale to Binary" title="Lihat teori metode">i</button>
+              </div>
+              <div class="tool-control" id="ctrl-binary" hidden>
+                <div class="slider-header">
+                  <label for="slider-threshold">Threshold</label>
+                  <span class="slider-value mono" id="val-threshold">128</span>
+                </div>
+                <input type="range" id="slider-threshold" min="0" max="255" step="1" value="128" disabled>
+                <div class="slider-ticks mono"><span>0</span><span>128</span><span>255</span></div>
+              </div>
+            </div>
+
+            <div class="tool-item" data-tool="cmyk">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="cmyk" disabled>
+                  <span class="tool-btn-name">RGB to CMYK</span>
+                  <span class="tool-btn-desc">Analisis &amp; preview kanal tinta</span>
+                </button>
+                <button type="button" class="info-btn" data-info="cmyk" aria-label="Method Info untuk RGB to CMYK" title="Lihat teori metode">i</button>
+              </div>
+              <div class="tool-control" id="ctrl-cmyk" hidden>
+                <p class="control-helper">Gunakan tombol <strong>Simulasi / C / M / Y / K</strong> pada panel Analisis Kanal CMYK untuk melihat distribusi tiap kanal.</p>
+              </div>
+            </div>
+          </div>
+          <div class="tool-group">
+            <h3 class="tool-group-title">2. Image Enhancement</h3>
+            <div class="tool-item" data-tool="brightness">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="brightness" disabled>
+                  <span class="tool-btn-name">Brightness Adjustment</span>
+                  <span class="tool-btn-desc">Pergeseran intensitas -100 s.d. +100</span>
+                </button>
+                <button type="button" class="info-btn" data-info="brightness" aria-label="Method Info untuk Brightness Adjustment" title="Lihat teori metode">i</button>
+              </div>
+              <div class="tool-control" id="ctrl-brightness" hidden>
+                <div class="slider-header">
+                  <label for="slider-brightness">Brightness</label>
+                  <span class="slider-value mono" id="val-brightness">0</span>
+                </div>
+                <input type="range" id="slider-brightness" min="-100" max="100" step="1" value="0" disabled>
+                <div class="slider-ticks mono"><span>-100</span><span>0</span><span>+100</span></div>
+              </div>
+            </div>
+            <div class="tool-item" data-tool="contrast">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="contrast" disabled>
+                  <span class="tool-btn-name">Contrast Adjustment</span>
+                  <span class="tool-btn-desc">Peregangan kontras -100 s.d. +100</span>
+                </button>
+                <button type="button" class="info-btn" data-info="contrast" aria-label="Method Info untuk Contrast Adjustment" title="Lihat teori metode">i</button>
+              </div>
+              <div class="tool-control" id="ctrl-contrast" hidden>
+                <div class="slider-header">
+                  <label for="slider-contrast">Contrast</label>
+                  <span class="slider-value mono" id="val-contrast">0</span>
+                </div>
+                <input type="range" id="slider-contrast" min="-100" max="100" step="1" value="0" disabled>
+                <div class="slider-ticks mono"><span>-100</span><span>0</span><span>+100</span></div>
+              </div>
+            </div>
+            <div class="tool-item" data-tool="histeq">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="histeq" disabled>
+                  <span class="tool-btn-name">Histogram Equalization</span>
+                  <span class="tool-btn-desc">Pemerataan kontras berbasis CDF</span>
+                </button>
+                <button type="button" class="info-btn" data-info="histeq" aria-label="Method Info untuk Histogram Equalization" title="Lihat teori metode">i</button>
+              </div>
+            </div>
+            <div class="tool-item" data-tool="median">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="median" disabled>
+                  <span class="tool-btn-name">Median Filter</span>
+                  <span class="tool-btn-desc">Reduksi noise salt-and-pepper (3×3)</span>
+                </button>
+                <button type="button" class="info-btn" data-info="median" aria-label="Method Info untuk Median Filter" title="Lihat teori metode">i</button>
+              </div>
+              <div class="tool-control" id="ctrl-median" hidden>
+                <div class="slider-header">
+                  <span>Mode Kanal</span>
+                </div>
+                <div class="segmented segmented-sm full-width" role="group" aria-label="Mode kanal Median Filter">
+                  <button type="button" class="seg-btn is-active" data-median-mode="rgb">RGB (Warna)</button>
+                  <button type="button" class="seg-btn" data-median-mode="gray">Grayscale</button>
+                </div>
+              </div>
+            </div>
+            <div class="tool-item" data-tool="sharpen">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="sharpen" disabled>
+                  <span class="tool-btn-name">Sharpening</span>
+                  <span class="tool-btn-desc">Penajaman kernel konvolusi 3×3</span>
+                </button>
+                <button type="button" class="info-btn" data-info="sharpen" aria-label="Method Info untuk Sharpening" title="Lihat teori metode">i</button>
+              </div>
+            </div>
+          </div>
+          <div class="tool-group">
+            <h3 class="tool-group-title">3. Image Analysis</h3>
+
+            <div class="tool-item" data-tool="histogram">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="histogram" disabled>
+                  <span class="tool-btn-name">Grayscale Histogram</span>
+                  <span class="tool-btn-desc">Hitung &amp; fokus grafik 256 bin</span>
+                </button>
+                <button type="button" class="info-btn" data-info="histogram" aria-label="Method Info untuk Grayscale Histogram" title="Lihat teori metode">i</button>
+              </div>
+            </div>
+
+            <div class="tool-item" data-tool="statistics">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="statistics" disabled>
+                  <span class="tool-btn-name">Image Statistics</span>
+                  <span class="tool-btn-desc">Dimensi, mean, min/max &amp; mode warna</span>
+                </button>
+                <button type="button" class="info-btn" data-info="statistics" aria-label="Method Info untuk Image Statistics" title="Lihat teori metode">i</button>
+              </div>
+            </div>
+
+            <div class="tool-item" data-tool="sobel">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="sobel" disabled>
+                  <span class="tool-btn-name">Sobel Edge Detection</span>
+                  <span class="tool-btn-desc">Gradien G = &radic;(Gx&sup2; + Gy&sup2;)</span>
+                </button>
+                <button type="button" class="info-btn" data-info="sobel" aria-label="Method Info untuk Sobel Edge Detection" title="Lihat teori metode">i</button>
+              </div>
+              <div class="tool-control" id="ctrl-sobel" hidden>
+                <div class="slider-header">
+                  <span>Skala Magnitudo</span>
+                </div>
+                <div class="segmented segmented-sm full-width" role="group" aria-label="Mode skala Sobel Edge Detection">
+                  <button type="button" class="seg-btn is-active" data-sobel-mode="clamp">Clamp 0–255</button>
+                  <button type="button" class="seg-btn" data-sobel-mode="normalize">Normalisasi</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-group">
+            <h3 class="tool-group-title">4. Image Transformation</h3>
+
+            <div class="tool-item" data-tool="negative">
+              <div class="tool-row">
+                <button type="button" class="tool-btn" data-method="negative" disabled>
+                  <span class="tool-btn-name">Negative Image</span>
+                  <span class="tool-btn-desc">Inversi kanal: Output = 255 &minus; Input</span>
+                </button>
+                <button type="button" class="info-btn" data-info="negative" aria-label="Method Info untuk Negative Image" title="Lihat teori metode">i</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>PIXELITE</strong> &mdash; Digital Image Processing Studio &middot; Pengolahan Citra Digital (PCD)</span>
+      <span>Seluruh pemrosesan berjalan 100% lokal di browser menggunakan HTML5 Canvas API.</span>
+    </div>
+  </footer>
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
